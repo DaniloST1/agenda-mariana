@@ -199,12 +199,13 @@ textarea{min-height:76px;resize:vertical}
  </section>
 
  <section class="view" id="v-exportar" aria-label="Exportar">
-  <h1>Levar para o iPhone</h1>
+  <div class="vhead" style="margin-bottom:0"><h1>Levar para o iPhone</h1><button class="ib fbtn" type="button" id="expFBtn" aria-label="Filtrar o que exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/></svg><i class="badge"></i></button></div>
   <p class="sub">Coloca os eventos no app Calendário da Apple, com os lembretes avisando na hora certa.</p>
   <div id="frameWarn" class="warn" style="margin-top:16px" hidden>Este link está aberto dentro do Claude, e por aqui o iPhone não deixa abrir arquivos de calendário. A exportação funciona quando a agenda é aberta pelo link próprio dela no Safari.</div>
+  <div class="fpill" id="expPill" style="margin-top:16px" hidden><span id="expPillTxt"></span><button type="button" id="expPillX">Limpar</button></div>
   <div class="seg" style="margin-top:16px" role="radiogroup" aria-label="O que exportar">
    <label class="opt"><input type="radio" name="xm" value="new" checked><div><b>Só as novidades</b><span id="xNew"></span></div></label>
-   <label class="opt"><input type="radio" name="xm" value="all"><div><b>Tudo de hoje em diante</b><span id="xAll"></span></div></label>
+   <label class="opt"><input type="radio" name="xm" value="all"><div><b id="xAllT">Tudo de hoje em diante</b><span id="xAll"></span></div></label>
   </div>
   <div style="margin-top:16px"><button class="btn" type="button" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>Exportar para o Calendário</button></div>
   <p class="hint" id="xLast"></p>
@@ -418,11 +419,18 @@ function renderTarefas() {
 
 /* ---------- Exportar ---------- */
 const upcoming = i => (i.end || i.date) >= TODAY;
-const pending = () => S.items.filter(i => upcoming(i) && i.xrev !== i.rev);
+const expF = { from: "", to: "", kinds: [] };
+const expActive = () => !!(expF.from || expF.to || expF.kinds.length);
+const expBase = () => S.items.filter(i => (expF.from ? true : upcoming(i)) && overlaps(i, expF.from, expF.to) && (!expF.kinds.length || expF.kinds.includes(i.kind)));
+const pending = () => expBase().filter(i => i.xrev !== i.rev);
 function renderExport() {
-  const nNew = pending().length, nAll = S.items.filter(upcoming).length;
+  const nNew = pending().length, nAll = expBase().length;
+  $("xAllT").textContent = expActive() ? "Tudo o que está no filtro" : "Tudo de hoje em diante";
+  $("expFBtn").classList.toggle("on", expActive());
+  $("expPill").hidden = !expActive();
+  $("expPillTxt").textContent = [rangeTxt(expF.from, expF.to), expF.kinds.map(k => KINDS[k]).join(", ")].filter(Boolean).join(" · ");
   $("xNew").textContent = nNew ? `${nNew} ${nNew === 1 ? "item novo ou alterado" : "itens novos ou alterados"} desde a última vez` : "Nada novo desde a última exportação";
-  $("xAll").textContent = `${nAll} itens. Use na primeira vez ou num iPhone novo.`;
+  $("xAll").textContent = expActive() ? `${nAll} ${nAll === 1 ? "item" : "itens"} nesse filtro.` : `${nAll} itens. Use na primeira vez ou num iPhone novo.`;
   if (!S.lastExport) document.querySelector('input[name=xm][value=all]').checked = true;
   $("xLast").textContent = S.lastExport ? `Última exportação: ${S.lastExport}` : "Ainda não foi exportado nenhuma vez.";
   $("frameWarn").hidden = !framed;
@@ -476,8 +484,8 @@ function deliver(ics) {
 $("exportBtn").addEventListener("click", () => {
   if (framed) { toast("Abra pelo link próprio no Safari para exportar"); return; }
   const mode = document.querySelector("input[name=xm]:checked").value;
-  const its = mode === "all" ? S.items.filter(upcoming) : pending();
-  if (!its.length) { toast("Nada novo para exportar"); return; }
+  const its = mode === "all" ? expBase() : pending();
+  if (!its.length) { toast(mode === "all" ? "Nenhum item nesse filtro" : "Nada novo para exportar"); return; }
   deliver(buildICS(its));
   its.forEach(i => i.xrev = i.rev);
   const n = new Date(); S.lastExport = `${n.getDate()}/${pad(n.getMonth()+1)} às ${pad(n.getHours())}h${pad(n.getMinutes())} · ${its.length} itens`;
@@ -603,11 +611,11 @@ function drawFilter() {
   $("fStatus").innerHTML = [["all","Todas"],["todo","A fazer"],["done","Feitas"]].map(([v, l]) => `<button type="button" class="cb" data-s="${v}" aria-pressed="${fStatus === v}">${l}</button>`).join("");
 }
 function openFilter(ctx) {
-  fCtx = ctx; const F = ctx === "cal" ? calF : taskF;
-  $("fTitle").textContent = ctx === "cal" ? "Filtrar calendário" : "Filtrar tarefas";
+  fCtx = ctx; const F = ctx === "cal" ? calF : ctx === "exp" ? expF : taskF;
+  $("fTitle").textContent = { cal: "Filtrar calendário", tasks: "Filtrar tarefas", exp: "O que exportar" }[ctx];
   $("fFrom").value = F.from; $("fTo").value = F.to;
-  fKinds = ctx === "cal" ? calF.kinds.slice() : []; fStatus = ctx === "cal" ? "all" : taskF.status;
-  $("fKindsWrap").hidden = ctx !== "cal"; $("fStatusWrap").hidden = ctx === "cal";
+  fKinds = F.kinds ? F.kinds.slice() : []; fStatus = ctx === "tasks" ? taskF.status : "all";
+  $("fKindsWrap").hidden = ctx === "tasks"; $("fStatusWrap").hidden = ctx !== "tasks";
   drawFilter();
   $("scrim").classList.add("on"); $("fsheet").classList.add("on");
 }
@@ -625,13 +633,16 @@ $("fsheet").addEventListener("submit", e => {
   if (fCtx === "cal") {
     Object.assign(calF, { from: a, to: b, kinds: fKinds.slice() });
     if (a) { const d = dateOf(a); calM = { y: d.getFullYear(), m: d.getMonth() }; }
-  } else Object.assign(taskF, { from: a, to: b, status: fStatus });
+  } else if (fCtx === "exp") Object.assign(expF, { from: a, to: b, kinds: fKinds.slice() });
+  else Object.assign(taskF, { from: a, to: b, status: fStatus });
   closeSheet(); renderAll(); window.scrollTo(0, 0);
 });
-function clearF(ctx) { if (ctx === "cal") Object.assign(calF, { from: "", to: "", kinds: [] }); else Object.assign(taskF, { from: "", to: "", status: "all" }); renderAll(); }
+function clearF(ctx) { if (ctx === "cal") Object.assign(calF, { from: "", to: "", kinds: [] }); else if (ctx === "exp") Object.assign(expF, { from: "", to: "", kinds: [] }); else Object.assign(taskF, { from: "", to: "", status: "all" }); renderAll(); }
 $("fClear").addEventListener("click", () => { clearF(fCtx); closeSheet(); });
 $("calPillX").addEventListener("click", () => clearF("cal"));
 $("taskPillX").addEventListener("click", () => clearF("tasks"));
+$("expPillX").addEventListener("click", () => clearF("exp"));
+$("expFBtn").addEventListener("click", () => openFilter("exp"));
 
 /* neve */
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
