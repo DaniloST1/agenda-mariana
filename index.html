@@ -36,6 +36,28 @@ h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
 h2{font-size:20px;margin:0 0 10px;font-weight:800}
 .sub{color:var(--mute);margin:2px 0 0;font-size:15px}
 .view{display:none}.view.on{display:block}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.tree{width:30px;height:38px;flex:none;filter:drop-shadow(0 2px 2px #0002)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:light-dark(#c9d7e6,#dfe9f5);opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+.app{position:relative;z-index:1}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.hbtns{display:flex;gap:8px;align-items:center}
+.fbtn{position:relative}
+.fbtn .badge{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--card);display:none}
+.fbtn.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}.fbtn.on .badge{display:block}
+.fpill{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);color:var(--acc);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:12px;font-weight:700;font-size:14px}
+.fpill[hidden]{display:none}
+.fpill button{border:0;background:var(--card);color:var(--acc);font-weight:800;border-radius:10px;min-height:36px;padding:0 12px;cursor:pointer;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cb{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.cb .dot{width:8px;height:8px}
+.cb[aria-pressed=true] .dot{background:var(--accInk)}
+.dc.inr:not(.today){background:var(--soft)}
+.dc{position:relative}.dc .em{position:absolute;top:2px;right:3px;font-size:11px;line-height:1}
+.btn.small{width:auto;min-height:44px;padding:0 16px;font-size:15px;border-radius:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .stack>*+*{margin-top:12px}
 /* cabeçalho do dia */
@@ -118,6 +140,7 @@ textarea{min-height:76px;resize:vertical}
 .scrim.on{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:92vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s ease;max-width:560px;margin:0 auto}
 .sheet.on{transform:none}
+.sheet:not(.on){visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .shead h2{margin:0}
@@ -131,8 +154,9 @@ textarea{min-height:76px;resize:vertical}
 </style>
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="app">
- <div class="top"><span class="brand">Agenda da Mariana</span><span class="chip" id="xmas"></span></div>
+ <div class="top"><span class="brand"><svg class="tree" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 2l2.2 4.6 5 .6-3.7 3.4 1 4.9L20 13l-4.5 2.5 1-4.9-3.7-3.4 5-.6z" fill="#e2b021"/><path d="M20 12l9 11h-5l8 10h-6l9 10H5l9-10H8l8-10h-5z" fill="#1f7a4f"/><rect x="17" y="43" width="6" height="6" rx="1" fill="#8a5a2b"/><circle cx="16" cy="25" r="2" fill="#d6203d"/><circle cx="25" cy="31" r="2" fill="#e2b021"/><circle cx="13" cy="38" r="2" fill="#e2b021"/><circle cx="27" cy="40" r="2" fill="#d6203d"/><circle cx="21" cy="20" r="1.6" fill="#fff"/></svg>Agenda da Mariana</span><span class="chip" id="xmas"></span></div>
  <svg class="lights" viewBox="0 0 560 14" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
 
  <section class="view on" id="v-hoje" aria-label="Hoje">
@@ -149,6 +173,8 @@ textarea{min-height:76px;resize:vertical}
  </section>
 
  <section class="view" id="v-cal" aria-label="Calendário">
+  <div class="vhead"><h1>Calendário</h1><button class="ib fbtn" type="button" id="calFBtn" aria-label="Filtrar calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/></svg><i class="badge"></i></button></div>
+  <div class="fpill" id="calPill" hidden><span id="calPillTxt"></span><button type="button" id="calPillX">Limpar</button></div>
   <div class="card">
    <div class="mhead">
     <button class="ib" type="button" id="prevM" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -163,22 +189,12 @@ textarea{min-height:76px;resize:vertical}
  </section>
 
  <section class="view" id="v-tarefas" aria-label="Tarefas">
-  <h1>Tarefas e afazeres</h1>
-  <p class="sub">Escreva, escolha o dia e o horário. Vai direto para a agenda.</p>
-  <form class="card" id="taskForm" style="margin-top:16px" autocomplete="off">
-   <label for="tText">Nova tarefa</label>
-   <input type="text" id="tText" placeholder="Ex.: Comprar presente da Lu" required>
-   <div class="row2 f">
-    <div><label for="tDate">Dia</label><input type="date" id="tDate" required></div>
-    <div><label for="tTime">Horário</label><input type="time" id="tTime"></div>
-   </div>
-   <p class="hint">Deixe o horário vazio se for para o dia todo.</p>
-   <div class="f"><label for="tAlarm">Lembrete</label><select id="tAlarm"></select></div>
-   <div class="f"><button class="btn" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar à agenda</button></div>
-  </form>
-  <div class="group">A fazer</div>
+  <div class="vhead"><h1>Tarefas</h1><div class="hbtns"><button class="ib fbtn" type="button" id="taskFBtn" aria-label="Filtrar tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/></svg><i class="badge"></i></button><button class="btn small" type="button" id="newTask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa</button></div></div>
+  <p class="sub" style="margin:-4px 0 14px">Tarefas e afazeres, com dia, horário e lembrete.</p>
+  <div class="fpill" id="taskPill" hidden><span id="taskPillTxt"></span><button type="button" id="taskPillX">Limpar</button></div>
+  <div class="group" id="gTodo" style="margin-top:4px">A fazer</div>
   <div id="tTodo"></div>
-  <div class="group">Feitas</div>
+  <div class="group" id="gDone">Feitas</div>
   <div id="tDone"></div>
  </section>
 
@@ -239,6 +255,21 @@ textarea{min-height:76px;resize:vertical}
   </div>
  </div>
 </form>
+<form class="sheet" id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fTitle" autocomplete="off">
+ <div class="grab"></div>
+ <div class="shead"><h2 id="fTitle">Filtrar</h2><button class="ib" type="button" id="fClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="f"><label>Período</label><div class="chips" id="fQuick"></div></div>
+ <div class="row2 f">
+  <div><label for="fFrom">De</label><input type="date" id="fFrom"></div>
+  <div><label for="fTo">Até</label><input type="date" id="fTo"></div>
+ </div>
+ <div class="f" id="fKindsWrap"><label>Tipos</label><div class="chips" id="fKinds"></div><p class="hint">Sem nenhum marcado, mostra todos.</p></div>
+ <div class="f" id="fStatusWrap"><label>Mostrar</label><div class="chips" id="fStatus"></div></div>
+ <div class="acts">
+  <button class="btn" type="submit">Aplicar filtro</button>
+  <button class="btn sec" type="button" id="fClear">Limpar filtro</button>
+ </div>
+</form>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">Desfazer</button></div>
 
 <script>
@@ -289,7 +320,7 @@ function itemHTML(i, dayKey) {
   const side = isTask(i) ? `<button type="button" class="chk" data-chk="${esc(i.id)}" aria-pressed="${!!i.done}" aria-label="Marcar como feita"><i>${i.done ? ICON_CHECK : ""}</i></button>` : ICON_CHEV;
   return `<div class="item${i.done ? " done" : ""}" role="button" tabindex="0" data-id="${esc(i.id)}" style="--k:var(--k-${esc(i.kind)})">
     <div class="tm">${tm}</div>
-    <div><div class="tt">${esc(i.title)}</div><div class="meta">${KINDS[i.kind] && KINDS[i.kind] !== i.title ? `<span>${esc(KINDS[i.kind])}</span>` : ""}${range}${al}</div>${i.note ? `<div class="meta">${esc(i.note)}</div>` : ""}</div>
+    <div><div class="tt">${EMO(i.title) ? EMO(i.title) + " " : ""}${esc(i.title)}</div><div class="meta">${KINDS[i.kind] && KINDS[i.kind] !== i.title ? `<span>${esc(KINDS[i.kind])}</span>` : ""}${range}${al}</div>${i.note ? `<div class="meta">${esc(i.note)}</div>` : ""}</div>
     ${side}</div>`;
 }
 const listHTML = arr => `<div class="items">${sortItems(arr).map(i => itemHTML(i)).join("")}</div>`;
@@ -305,7 +336,7 @@ function renderHoje() {
   const its = onDay(curDay);
   const timed = its.filter(i => i.time), allday = its.filter(i => !i.time);
   let h = "";
-  if (!its.length) h = `<div class="card empty"><b>Dia livre</b>Nada marcado. Aproveite!</div>`;
+  if (!its.length) h = `<div class="card empty"><b>Dia livre ☃️</b>Nada marcado. Aproveite!</div>`;
   if (timed.length) h += `<div class="group" style="margin-top:0">Com horário</div>` + listHTML(timed);
   if (allday.length) h += `<div class="group"${timed.length ? "" : ' style="margin-top:0"'}>Sem horário</div>` + listHTML(allday);
   $("hList").innerHTML = h;
@@ -314,6 +345,14 @@ function renderHoje() {
 /* ---------- Calendário ---------- */
 let calM = (() => { const d = dateOf(TODAY); return { y: d.getFullYear(), m: d.getMonth() }; })();
 let showPast = false, selDay = TODAY;
+const calF = { from: "", to: "", kinds: [] };
+const taskF = { from: "", to: "", status: "all" };
+const calActive = () => !!(calF.from || calF.to || calF.kinds.length);
+const taskActive = () => !!(taskF.from || taskF.to || taskF.status !== "all");
+const overlaps = (i, a, b) => (!b || i.date <= b) && (!a || (i.end || i.date) >= a);
+const EMO = t => /^Natal$/.test(t) ? "🎄" : /Ano Novo/.test(t) ? "🥂" : /Feriado/.test(t) ? "🎉" : /Dispensa/.test(t) ? "🎁" : "";
+const fmtD = k => { const d = dateOf(k); return `${d.getDate()}/${pad(d.getMonth()+1)}`; };
+function rangeTxt(a, b) { return a && b ? (a === b ? `Dia ${fmtD(a)}` : `${fmtD(a)} a ${fmtD(b)}`) : a ? `A partir de ${fmtD(a)}` : b ? `Até ${fmtD(b)}` : ""; }
 function renderCal() {
   const { y, m } = calM;
   $("mTitle").textContent = `${MES[m][0].toUpperCase() + MES[m].slice(1)} ${y}`;
@@ -324,21 +363,35 @@ function renderCal() {
     const k = keyOf(new Date(y, m, d)), its = sortItems(onDay(k));
     const disp = its.some(i => i.end && i.end !== i.date);
     const kinds = [...new Set(its.filter(i => !(i.end && i.end !== i.date)).map(i => i.kind))].slice(0,6);
-    g += `<button type="button" class="dc${k < TODAY ? " past" : ""}${k === TODAY ? " today" : ""}${k === selDay ? " sel" : ""}${disp ? " disp" : ""}" data-day="${k}" aria-label="${d} de ${MES[m]}, ${its.length} itens">${d}<span class="dots">${kinds.map(c => `<i class="dot" style="--k:var(--k-${c})"></i>`).join("")}</span></button>`;
+    const inr = calActive() && (calF.from || calF.to) && (!calF.from || k >= calF.from) && (!calF.to || k <= calF.to);
+    const em = its.map(i => i.end && i.end !== i.date ? "" : EMO(i.title)).find(Boolean) || "";
+    g += `<button type="button" class="dc${inr ? " inr" : ""}${k < TODAY ? " past" : ""}${k === TODAY ? " today" : ""}${k === selDay ? " sel" : ""}${disp ? " disp" : ""}" data-day="${k}" aria-label="${d} de ${MES[m]}, ${its.length} itens">${d}${em ? `<span class="em">${em}</span>` : ""}<span class="dots">${kinds.map(c => `<i class="dot" style="--k:var(--k-${c})"></i>`).join("")}</span></button>`;
   }
   $("mGrid").innerHTML = g;
   $("legend").innerHTML = Object.entries(KINDS).map(([k,v]) => `<span><i class="dot" style="--k:var(--k-${k})"></i>${v}</span>`).join("");
+  let keys = [];
+  if (calF.from || calF.to) {
+    const ds = S.items.map(i => i.date).sort(), de = S.items.map(i => i.end || i.date).sort();
+    let a = calF.from || ds[0] || TODAY; const b = calF.to || de[de.length-1] || a;
+    for (let i = 0; a <= b && i < 400; i++, a = addDays(a, 1)) keys.push(a);
+  } else {
+    for (let d = 1; d <= n; d++) { const k = keyOf(new Date(y, m, d)); if (k >= TODAY || showPast) keys.push(k); }
+  }
   let L = "";
-  for (let d = 1; d <= n; d++) {
-    const k = keyOf(new Date(y, m, d));
-    if (k < TODAY && !showPast) continue;
-    const its = onDay(k);
+  for (const k of keys) {
+    let its = onDay(k);
+    if (calF.kinds.length) its = its.filter(i => calF.kinds.includes(i.kind));
     if (!its.length) continue;
     const dd = dateOf(k);
-    const flag = its.find(i => i.kind === "festa" && !i.end)?.title || (its.some(i => i.end && i.end !== i.date) ? "Dispensa de Natal" : "");
-    L += `<div class="dayblock" id="b-${k}"><h3>${k === TODAY ? "Hoje · " : ""}${d} de ${MES[m]} <small>${DOW[dd.getDay()].toLowerCase()}</small>${flag ? `<span class="tag">${esc(flag)}</span>` : ""}</h3>${listHTML(its)}</div>`;
+    const fest = its.find(i => i.kind === "festa" && !i.end);
+    const flag = fest ? `${EMO(fest.title)} ${fest.title}` : (its.some(i => i.end && i.end !== i.date) ? "🎁 Dispensa de Natal" : "");
+    L += `<div class="dayblock" id="b-${k}"><h3>${k === TODAY ? "Hoje · " : ""}${dd.getDate()} de ${MES[dd.getMonth()]} <small>${DOW[dd.getDay()].toLowerCase()}</small>${flag ? `<span class="tag">${esc(flag)}</span>` : ""}</h3>${listHTML(its)}</div>`;
   }
-  $("mList").innerHTML = L || `<div class="card empty"><b>Nada por aqui</b>Nenhum item neste mês.</div>`;
+  $("mList").innerHTML = L || `<div class="card empty"><b>Nada por aqui ☃️</b>${calActive() ? "Nenhum item com esse filtro." : "Nenhum item neste mês."}</div>`;
+  $("pastBtn").hidden = !!(calF.from || calF.to);
+  $("calFBtn").classList.toggle("on", calActive());
+  $("calPill").hidden = !calActive();
+  $("calPillTxt").textContent = [rangeTxt(calF.from, calF.to), calF.kinds.map(k => KINDS[k]).join(", ")].filter(Boolean).join(" · ");
   $("pastBtn").textContent = showPast ? "Esconder dias que já passaram" : "Mostrar dias que já passaram";
 }
 
@@ -349,12 +402,18 @@ function fillAlarm(sel, allDay, val) {
   sel.value = list.some(o => o[0] === val) ? val : (allDay ? "d0-8" : "m60");
 }
 function renderTarefas() {
-  const ts = S.items.filter(isTask);
+  const ts = S.items.filter(i => isTask(i) && overlaps(i, taskF.from, taskF.to));
   const todo = ts.filter(i => !i.done).sort((a,b) => a.date.localeCompare(b.date) || (a.time||"").localeCompare(b.time||""));
   const done = ts.filter(i => i.done).sort((a,b) => b.date.localeCompare(a.date));
   const withDate = arr => arr.map(i => { const d = dateOf(i.date); return `<div class="group" style="margin:10px 0 6px;font-size:12.5px">${i.date === TODAY ? "Hoje" : `${DOW[d.getDay()]}, ${d.getDate()}/${pad(d.getMonth()+1)}`}</div>${itemHTML(i)}`; }).join("");
-  $("tTodo").innerHTML = todo.length ? withDate(todo) : `<div class="card empty"><b>Tudo em dia</b>Nenhuma tarefa pendente.</div>`;
-  $("tDone").innerHTML = done.length ? withDate(done) : `<p class="note">Nenhuma tarefa marcada como feita ainda.</p>`;
+  const showTodo = taskF.status !== "done", showDone = taskF.status !== "todo";
+  $("gTodo").hidden = $("tTodo").hidden = !showTodo; $("gDone").hidden = $("tDone").hidden = !showDone;
+  $("gTodo").textContent = `A fazer (${todo.length})`; $("gDone").textContent = `Feitas (${done.length})`;
+  $("tTodo").innerHTML = todo.length ? withDate(todo) : `<div class="card empty"><b>Tudo em dia ⛄</b>${taskActive() ? "Nenhuma tarefa pendente nesse período." : "Nenhuma tarefa pendente."}</div>`;
+  $("tDone").innerHTML = done.length ? withDate(done) : `<p class="note">${taskActive() ? "Nenhuma tarefa feita nesse período." : "Nenhuma tarefa marcada como feita ainda."}</p>`;
+  $("taskFBtn").classList.toggle("on", taskActive());
+  $("taskPill").hidden = !taskActive();
+  $("taskPillTxt").textContent = [rangeTxt(taskF.from, taskF.to), { todo: "Só a fazer", done: "Só feitas", all: "" }[taskF.status]].filter(Boolean).join(" · ");
 }
 
 /* ---------- Exportar ---------- */
@@ -432,10 +491,10 @@ $("resetYes").addEventListener("click", () => { const old = JSON.stringify(S); S
 let editing = null;
 const kindSel = $("eKind");
 kindSel.innerHTML = Object.entries(KINDS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("");
-function openSheet(item) {
+function openSheet(item, defs) {
   editing = item ? item.id : null;
-  const it = item || { title: "", date: curDay, time: "", until: "", kind: "tarefa", alarm: "d0-8", note: "" };
-  $("sTitle").textContent = item ? "Editar" : "Novo item";
+  const it = item || { title: "", date: curDay, time: "", until: "", kind: "tarefa", alarm: "d0-8", note: "", ...(defs || {}) };
+  $("sTitle").textContent = item ? "Editar" : (defs && defs.label) || "Novo item";
   $("eTitle").value = it.title; $("eDate").value = it.date; kindSel.value = it.kind;
   $("eAll").checked = !it.time; $("eStart").value = it.time || ""; $("eEnd").value = it.until || "";
   $("eTimes").hidden = !it.time; fillAlarm($("eAlarm"), !it.time, it.alarm); $("eNote").value = it.note || "";
@@ -445,12 +504,12 @@ function openSheet(item) {
   $("eDel").hidden = !item; $("delSeries").hidden = !others.length;
   $("delBox").classList.remove("on");
   $("scrim").classList.add("on"); $("sheet").classList.add("on");
-  setTimeout(() => (item ? $("eTitle") : $("eTitle")).focus({ preventScroll: true }), 260);
+  if (!item) setTimeout(() => $("eTitle").focus({ preventScroll: true }), 260);
 }
-function closeSheet() { $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); editing = null; }
+function closeSheet() { $("scrim").classList.remove("on"); $("sheet").classList.remove("on"); $("fsheet").classList.remove("on"); editing = null; }
 $("sClose").addEventListener("click", closeSheet);
 $("scrim").addEventListener("click", closeSheet);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("sheet").classList.contains("on")) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ($("sheet").classList.contains("on") || $("fsheet").classList.contains("on"))) closeSheet(); });
 $("eAll").addEventListener("change", () => {
   const all = $("eAll").checked; $("eTimes").hidden = all;
   if (!all && !$("eStart").value) $("eStart").value = "08:00";
@@ -514,7 +573,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
 $("prevDay").addEventListener("click", () => { curDay = addDays(curDay, -1); renderHoje(); });
 $("nextDay").addEventListener("click", () => { curDay = addDays(curDay, 1); renderHoje(); });
 $("backToday").addEventListener("click", () => { curDay = TODAY; renderHoje(); });
-$("addHere").addEventListener("click", () => openSheet(null));
+$("addHere").addEventListener("click", () => openSheet(null, { date: curDay }));
 $("prevM").addEventListener("click", () => { calM.m--; if (calM.m < 0) { calM.m = 11; calM.y--; } renderCal(); });
 $("nextM").addEventListener("click", () => { calM.m++; if (calM.m > 11) { calM.m = 0; calM.y++; } renderCal(); });
 $("pastBtn").addEventListener("click", () => { showPast = !showPast; renderCal(); });
@@ -527,22 +586,63 @@ $("mGrid").addEventListener("click", e => {
   if (el) { el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); el.classList.add("flash"); }
   else toast("Nada marcado neste dia");
 });
-$("taskForm").addEventListener("submit", e => {
+$("newTask").addEventListener("click", () => openSheet(null, { date: TODAY, kind: "tarefa", label: "Nova tarefa" }));
+
+/* ---------- filtros ---------- */
+let fCtx = "cal", fKinds = [], fStatus = "all";
+function quickRanges() {
+  const t = dateOf(TODAY), sun = addDays(TODAY, -t.getDay());
+  const mm = fCtx === "cal" ? calM : { y: t.getFullYear(), m: t.getMonth() };
+  const mFirst = keyOf(new Date(mm.y, mm.m, 1)), mLast = keyOf(new Date(mm.y, mm.m + 1, 0));
+  return [["Hoje", TODAY, TODAY], ["Amanhã", addDays(TODAY,1), addDays(TODAY,1)], ["Próximos 7 dias", TODAY, addDays(TODAY, 6)], ["Esta semana", sun, addDays(sun, 6)], [fCtx === "cal" ? `${MES[mm.m][0].toUpperCase() + MES[mm.m].slice(1)}` : "Este mês", mFirst, mLast]];
+}
+function drawFilter() {
+  const f = $("fFrom").value, t = $("fTo").value;
+  $("fQuick").innerHTML = quickRanges().map(([l, a, b], i) => `<button type="button" class="cb" data-q="${i}" aria-pressed="${f === a && t === b}">${l}</button>`).join("");
+  $("fKinds").innerHTML = Object.entries(KINDS).map(([k, v]) => `<button type="button" class="cb" data-k="${k}" aria-pressed="${fKinds.includes(k)}"><i class="dot" style="--k:var(--k-${k})"></i>${v}</button>`).join("");
+  $("fStatus").innerHTML = [["all","Todas"],["todo","A fazer"],["done","Feitas"]].map(([v, l]) => `<button type="button" class="cb" data-s="${v}" aria-pressed="${fStatus === v}">${l}</button>`).join("");
+}
+function openFilter(ctx) {
+  fCtx = ctx; const F = ctx === "cal" ? calF : taskF;
+  $("fTitle").textContent = ctx === "cal" ? "Filtrar calendário" : "Filtrar tarefas";
+  $("fFrom").value = F.from; $("fTo").value = F.to;
+  fKinds = ctx === "cal" ? calF.kinds.slice() : []; fStatus = ctx === "cal" ? "all" : taskF.status;
+  $("fKindsWrap").hidden = ctx !== "cal"; $("fStatusWrap").hidden = ctx === "cal";
+  drawFilter();
+  $("scrim").classList.add("on"); $("fsheet").classList.add("on");
+}
+$("calFBtn").addEventListener("click", () => openFilter("cal"));
+$("taskFBtn").addEventListener("click", () => openFilter("tasks"));
+$("fClose").addEventListener("click", closeSheet);
+$("fQuick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; const [, a, z] = quickRanges()[+b.dataset.q]; $("fFrom").value = a; $("fTo").value = z; drawFilter(); });
+$("fKinds").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; fKinds = fKinds.includes(k) ? fKinds.filter(x => x !== k) : [...fKinds, k]; drawFilter(); });
+$("fStatus").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; fStatus = b.dataset.s; drawFilter(); });
+["fFrom","fTo"].forEach(id => $(id).addEventListener("change", drawFilter));
+$("fsheet").addEventListener("submit", e => {
   e.preventDefault();
-  const title = $("tText").value.trim(), date = $("tDate").value, time = $("tTime").value;
-  if (!title || !date) return;
-  const it = { id: "t" + Date.now().toString(36), title, date, time, until: "", kind: "tarefa", alarm: $("tAlarm").value, note: "", done: false, rev: 1 };
-  S.items.push(it); save(); renderAll();
-  $("tText").value = ""; $("tTime").value = ""; fillAlarm($("tAlarm"), true, "d0-8");
-  const d = dateOf(date);
-  toast(`Tarefa marcada para ${d.getDate()}/${pad(d.getMonth()+1)}`, () => { S.items = S.items.filter(o => o.id !== it.id); save(); renderAll(); });
+  let a = $("fFrom").value, b = $("fTo").value;
+  if (a && b && a > b) [a, b] = [b, a];
+  if (fCtx === "cal") {
+    Object.assign(calF, { from: a, to: b, kinds: fKinds.slice() });
+    if (a) { const d = dateOf(a); calM = { y: d.getFullYear(), m: d.getMonth() }; }
+  } else Object.assign(taskF, { from: a, to: b, status: fStatus });
+  closeSheet(); renderAll(); window.scrollTo(0, 0);
 });
-$("tTime").addEventListener("input", () => fillAlarm($("tAlarm"), !$("tTime").value, $("tAlarm").value));
-$("tDate").value = TODAY; fillAlarm($("tAlarm"), true, "d0-8");
+function clearF(ctx) { if (ctx === "cal") Object.assign(calF, { from: "", to: "", kinds: [] }); else Object.assign(taskF, { from: "", to: "", status: "all" }); renderAll(); }
+$("fClear").addEventListener("click", () => { clearF(fCtx); closeSheet(); });
+$("calPillX").addEventListener("click", () => clearF("cal"));
+$("taskPillX").addEventListener("click", () => clearF("tasks"));
+
+/* neve */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let sn = "";
+  for (let i = 0; i < 22; i++) { const sz = 3 + Math.random() * 4; sn += `<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`; }
+  $("snow").innerHTML = sn;
+}
 
 /* detalhes natalinos discretos */
 const xd = Math.round((new Date(2026,11,25) - dateOf(TODAY)) / 864e5);
-$("xmas").textContent = xd > 1 ? `${xd} dias para o Natal` : xd === 1 ? "Amanhã é Natal" : xd === 0 ? "Feliz Natal!" : "Feliz Ano Novo!";
+$("xmas").textContent = xd > 1 ? `🎅 ${xd} dias para o Natal` : xd === 1 ? "Amanhã é Natal" : xd === 0 ? "Feliz Natal!" : "Feliz Ano Novo!";
 const cols = ["#c8102e","#d9a520","#1f8a5b","#c8102e","#d9a520","#1f8a5b"];
 let lh = `<path d="M0 3 Q20 9 40 3 T80 3 T120 3 T160 3 T200 3 T240 3 T280 3 T320 3 T360 3 T400 3 T440 3 T480 3 T520 3 T560 3" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
 for (let x = 20, i = 0; x < 560; x += 40, i++) lh += `<ellipse cx="${x}" cy="9" rx="2.6" ry="4" fill="${cols[i % cols.length]}"/>`;
