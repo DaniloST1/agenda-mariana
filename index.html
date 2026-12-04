@@ -31,7 +31,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .brand{font-weight:800;font-size:15px;color:var(--mute)}
 .chip{font-size:13px;font-weight:700;color:var(--red);background:light-dark(#fdecee,#2a1519);padding:4px 10px;border-radius:999px;white-space:nowrap}
-.lights{display:block;width:100%;height:14px;margin:6px 0 14px}
+.lights{display:block;width:100%;height:16px;margin:10px 0 0}
+.xhead{position:relative;margin:calc(-1 * (env(safe-area-inset-top) + 14px)) -16px 20px;padding:calc(env(safe-area-inset-top) + 16px) 16px 18px;background:linear-gradient(160deg,#1d5a40,#123d2b);color:#fff;border-radius:0 0 24px 24px;overflow:hidden}
+.xhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,#c8102e 0 8px,#fff 8px 16px)}
+.xhead .brand{color:#fff}
+.xhead .chip{background:#fff;color:#b3122f}
+.greet{margin:8px 0 0;font-size:15px;color:#d9eadf;font-weight:600}
+.lights .b{animation:tw 2.2s ease-in-out infinite}
+.lights .b:nth-of-type(3n){animation-delay:.7s}.lights .b:nth-of-type(3n+1){animation-delay:1.4s}
+@keyframes tw{50%{opacity:.35}}
+.holly{width:30px;height:21px;flex:none}
+.ttl{display:flex;align-items:center;gap:6px}
+.xcount{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.xcount .g{font-size:26px;line-height:1}
+.xcount b{display:block;font-size:15px}
+.xcount span{font-size:13px;color:var(--mute)}
+.cane{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:8px}
+.cane i{display:block;height:100%;border-radius:999px;background:repeating-linear-gradient(-45deg,#c8102e 0 7px,#fff 7px 14px);box-shadow:inset 0 0 0 1px #c8102e33}
+.dc.xday:not(.today){background:light-dark(#fde8eb,#2e161b);color:var(--red)}
 h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
 h2{font-size:20px;margin:0 0 10px;font-weight:800}
 .sub{color:var(--mute);margin:2px 0 0;font-size:15px}
@@ -130,7 +147,8 @@ textarea{min-height:76px;resize:vertical}
 .note{font-size:14px;color:var(--mute)}
 .warn{background:light-dark(#fff6dd,#2b2512);border:1px solid light-dark(#f0dca0,#5a4b1d);border-radius:14px;padding:12px 14px;font-size:14px}
 /* barra de abas */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar::before{content:"";position:absolute;left:0;right:0;top:-4px;height:4px;background:repeating-linear-gradient(-45deg,#c8102e 0 8px,#fff 8px 16px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tabbar div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;font-size:11.5px;font-weight:700;color:var(--mute);cursor:pointer;border-radius:12px}
 .tab svg{width:24px;height:24px}
@@ -150,14 +168,17 @@ textarea{min-height:76px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1c211e;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;z-index:40;transition:.2s;width:max-content;max-width:calc(100% - 32px);font-size:15px}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:#8ee0b4;font-weight:800;min-height:40px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.sheet,.toast,.sw input,.sw input::after{transition:none}.dayblock.flash .items{animation:none}}
+@media(prefers-reduced-motion:reduce){.lights .b{animation:none}.sheet,.toast,.sw input,.sw input::after{transition:none}.dayblock.flash .items{animation:none}}
 </style>
 </head>
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="app">
+ <header class="xhead">
  <div class="top"><span class="brand"><svg class="tree" viewBox="0 0 40 50" aria-hidden="true"><path d="M20 2l2.2 4.6 5 .6-3.7 3.4 1 4.9L20 13l-4.5 2.5 1-4.9-3.7-3.4 5-.6z" fill="#e2b021"/><path d="M20 12l9 11h-5l8 10h-6l9 10H5l9-10H8l8-10h-5z" fill="#1f7a4f"/><rect x="17" y="43" width="6" height="6" rx="1" fill="#8a5a2b"/><circle cx="16" cy="25" r="2" fill="#d6203d"/><circle cx="25" cy="31" r="2" fill="#e2b021"/><circle cx="13" cy="38" r="2" fill="#e2b021"/><circle cx="27" cy="40" r="2" fill="#d6203d"/><circle cx="21" cy="20" r="1.6" fill="#fff"/></svg>Agenda da Mariana</span><span class="chip" id="xmas"></span></div>
+ <p class="greet" id="greet"></p>
  <svg class="lights" viewBox="0 0 560 14" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
+ </header>
 
  <section class="view on" id="v-hoje" aria-label="Hoje">
   <div class="dayhead">
@@ -169,6 +190,7 @@ textarea{min-height:76px;resize:vertical}
   </div>
   <button class="link" type="button" id="backToday" hidden>Voltar para hoje</button>
   <div id="hList"></div>
+  <div id="xcount"></div>
   <div style="margin-top:16px"><button class="btn sec" type="button" id="addHere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar neste dia</button></div>
  </section>
 
@@ -178,7 +200,7 @@ textarea{min-height:76px;resize:vertical}
   <div class="card">
    <div class="mhead">
     <button class="ib" type="button" id="prevM" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h2 id="mTitle"></h2>
+    <div class="ttl"><svg class="holly" viewBox="0 0 40 28" aria-hidden="true"><path d="M20 15C14 4 6 3 1 6c4 1 5 4 4 7 3-1 6 0 7 3 1-3 5-3 8-1z" fill="#1f7a4f"/><path d="M20 15c6-11 14-12 19-9-4 1-5 4-4 7-3-1-6 0-7 3-1-3-5-3-8-1z" fill="#2b9563"/><circle cx="17" cy="17" r="3.4" fill="#d6203d"/><circle cx="23" cy="17" r="3.4" fill="#e0263f"/><circle cx="20" cy="21.5" r="3.4" fill="#c8102e"/><circle cx="16" cy="16" r="1" fill="#fff" opacity=".7"/><circle cx="22" cy="16" r="1" fill="#fff" opacity=".7"/></svg><h2 id="mTitle"></h2></div>
     <button class="ib" type="button" id="nextM" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
    </div>
    <div class="grid" id="mGrid"></div>
@@ -341,6 +363,11 @@ function renderHoje() {
   if (timed.length) h += `<div class="group" style="margin-top:0">Com horário</div>` + listHTML(timed);
   if (allday.length) h += `<div class="group"${timed.length ? "" : ' style="margin-top:0"'}>Sem horário</div>` + listHTML(allday);
   $("hList").innerHTML = h;
+  const t = dateOf(TODAY), dec = t.getMonth() === 11, left = Math.round((new Date(t.getFullYear(),11,25) - t) / 864e5);
+  $("xcount").innerHTML = !dec ? "" : left > 0
+    ? `<div class="xcount"><span class="g">🎄</span><div style="flex:1"><b>Faltam ${left} ${left === 1 ? "dia" : "dias"} para o Natal</b><div class="cane"><i style="width:${Math.max(4, Math.round((t.getDate()) / 25 * 100))}%"></i></div></div></div>`
+    : left === 0 ? `<div class="xcount"><span class="g">🎁</span><div><b>Feliz Natal, Mariana!</b><span>Aproveite o dia com quem você ama.</span></div></div>`
+    : `<div class="xcount"><span class="g">🥂</span><div><b>${32 - t.getDate() === 1 ? "Último dia do ano!" : `Faltam ${32 - t.getDate()} dias para 2027`}</b><span>Que venha um ano novo incrível.</span></div></div>`;
 }
 
 /* ---------- Calendário ---------- */
@@ -366,7 +393,8 @@ function renderCal() {
     const kinds = [...new Set(its.filter(i => !(i.end && i.end !== i.date)).map(i => i.kind))].slice(0,6);
     const inr = calActive() && (calF.from || calF.to) && (!calF.from || k >= calF.from) && (!calF.to || k <= calF.to);
     const em = its.map(i => i.end && i.end !== i.date ? "" : EMO(i.title)).find(Boolean) || "";
-    g += `<button type="button" class="dc${inr ? " inr" : ""}${k < TODAY ? " past" : ""}${k === TODAY ? " today" : ""}${k === selDay ? " sel" : ""}${disp ? " disp" : ""}" data-day="${k}" aria-label="${d} de ${MES[m]}, ${its.length} itens">${d}${em ? `<span class="em">${em}</span>` : ""}<span class="dots">${kinds.map(c => `<i class="dot" style="--k:var(--k-${c})"></i>`).join("")}</span></button>`;
+    const xday = m === 11 && (d === 24 || d === 25);
+    g += `<button type="button" class="dc${xday ? " xday" : ""}${inr ? " inr" : ""}${k < TODAY ? " past" : ""}${k === TODAY ? " today" : ""}${k === selDay ? " sel" : ""}${disp ? " disp" : ""}" data-day="${k}" aria-label="${d} de ${MES[m]}, ${its.length} itens">${d}${em ? `<span class="em">${em}</span>` : ""}<span class="dots">${kinds.map(c => `<i class="dot" style="--k:var(--k-${c})"></i>`).join("")}</span></button>`;
   }
   $("mGrid").innerHTML = g;
   $("legend").innerHTML = Object.entries(KINDS).map(([k,v]) => `<span><i class="dot" style="--k:var(--k-${k})"></i>${v}</span>`).join("");
@@ -655,8 +683,9 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 const xd = Math.round((new Date(2026,11,25) - dateOf(TODAY)) / 864e5);
 $("xmas").textContent = xd > 1 ? `🎅 ${xd} dias para o Natal` : xd === 1 ? "Amanhã é Natal" : xd === 0 ? "Feliz Natal!" : "Feliz Ano Novo!";
 const cols = ["#c8102e","#d9a520","#1f8a5b","#c8102e","#d9a520","#1f8a5b"];
-let lh = `<path d="M0 3 Q20 9 40 3 T80 3 T120 3 T160 3 T200 3 T240 3 T280 3 T320 3 T360 3 T400 3 T440 3 T480 3 T520 3 T560 3" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
-for (let x = 20, i = 0; x < 560; x += 40, i++) lh += `<ellipse cx="${x}" cy="9" rx="2.6" ry="4" fill="${cols[i % cols.length]}"/>`;
+let lh = `<path d="M0 3 Q20 9 40 3 T80 3 T120 3 T160 3 T200 3 T240 3 T280 3 T320 3 T360 3 T400 3 T440 3 T480 3 T520 3 T560 3" fill="none" stroke="#0b2a1d" stroke-width="1.5"/>`;
+for (let x = 20, i = 0; x < 560; x += 40, i++) lh += `<ellipse class="b" cx="${x}" cy="10" rx="3" ry="4.6" fill="${["#ff4d61","#ffd34d","#7ee0a8","#fff3c4","#ff8fb8"][i % 5]}"/>`;
+{ const h = new Date().getHours(); $("greet").textContent = `${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}, Mariana! ✨`; }
 $("lights").innerHTML = lh;
 
 renderAll();
